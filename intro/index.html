@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        // Tự động chuyển hướng nếu người dùng đã có tên
+        if (localStorage.getItem('userName')) {
+            window.location.replace('../index.html');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Language Growth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff; /* Toàn màu trắng theo yêu cầu */
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Khung chuyển động từ trên xuống dưới và xoay nhẹ */
+        @keyframes fall {
+            0% {
+                opacity: 0;
+                top: -10%;
+                transform: translateX(0) rotate(0deg) scale(0.8);
+            }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% {
+                opacity: 0;
+                top: 100%;
+                transform: translateX(30px) rotate(360deg) scale(1);
+            }
+        }
+
+        /* Định dạng cơ bản cho 1 cánh hoa */
+        .petal {
+            position: absolute;
+            top: -20%; /* Ẩn đi trong lúc delay */
+            /* Màu hồng gradient đặc trưng của hoa anh đào */
+            background: linear-gradient(135deg, #ffcce0 0%, #ff99bb 100%);
+            /* Bóp méo hình tròn để tạo hình giọt nước/cánh hoa */
+            border-radius: 150% 0 150% 0;
+            /* Áp dụng hiệu ứng rơi lặp đi lặp lại mãi mãi */
+            animation: fall linear infinite;
+            z-index: 0;
+            pointer-events: none; /* Không cản trở khi click chuột */
+        }
+        
+        input:focus {
+            outline: none;
+            box-shadow: 0 4px 20px rgba(255, 153, 187, 0.2);
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex flex-col items-center justify-center relative transition-opacity duration-700 opacity-100">
+    <div id="petals-container" class="absolute inset-0 z-0 pointer-events-none"></div>
+    
+    <div class="z-10 flex flex-col items-center w-full px-4 transform transition-all duration-500 text-center mt-[-10vh]">
+        
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-3 tracking-tight">
+            <span class="text-slate-700">Welcome to</span> 
+            <span class="text-[#f44e99]">Language Growth</span>
+        </h1>
+        <h2 class="text-2xl md:text-4xl font-medium text-slate-500 mb-10 tracking-wide">
+            What is your name?
+        </h2>
+        
+        <form id="intro-form" class="w-full max-w-xl relative group">
+            <input type="text" id="username" required placeholder="Enter your name to begin..." 
+                class="w-full bg-white border border-pink-200 focus:border-pink-400 focus:ring-4 focus:ring-pink-100/50 rounded-full py-4 md:py-5 pl-6 pr-16 md:pr-20 text-lg md:text-xl text-slate-700 font-medium placeholder-slate-400 transition-all shadow-[0_8px_30px_rgb(244,78,153,0.15)] outline-none">
+            
+            <button type="submit" title="Let's Start" class="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-[#f44e99] hover:bg-pink-600 text-white rounded-full flex items-center justify-center transition-all hover:scale-105 shadow-md hover:shadow-lg">
+                <i class="fa-solid fa-arrow-right text-lg"></i>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // Cherry Blossom Petals Animation
+        function createPetals() {
+            const container = document.getElementById('petals-container');
+            for (let i = 0; i < 30; i++) {
+                let petal = document.createElement('div');
+                petal.className = 'petal';
+                
+                // Vị trí ngang ngẫu nhiên
+                petal.style.left = Math.random() * 100 + '%';
+                
+                // Kích thước ngẫu nhiên (nhỏ)
+                const size = Math.random() * 8 + 5;
+                petal.style.width = size + 'px';
+                petal.style.height = size + 'px';
+                
+                // Thời gian rơi ngẫu nhiên
+                petal.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                
+                // Độ trễ ngẫu nhiên trước khi bắt đầu rơi
+                petal.style.animationDelay = Math.random() * 5 + 's';
+                
+                container.appendChild(petal);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createPetals();
+
+            const form = document.getElementById('intro-form');
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('username').value.trim();
+                
+                if (name) {
+                    // Lưu tên người dùng vào localStorage để có thể lấy ra ở trang chính
+                    localStorage.setItem('userName', name);
+                    
+                    // Hiệu ứng mờ dần
+                    document.body.classList.remove('opacity-100');
+                    document.body.classList.add('opacity-0');
+                    
+                    // Chuyển hướng sang trang chính sau khi hiệu ứng kết thúc
+                    setTimeout(() => {
+                        window.location.href = '../index.html'; // Tới thư mục Main
+                    }, 700);
+                }
+            });
+            // Tự động focus vào ô nhập tên khi vừa mở trang
+            document.getElementById('username').focus();
+        });
+    </script>
+</body>
+</html>

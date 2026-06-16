@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <script>
+        // Bắt buộc người dùng mới phải qua trang intro để nhập tên
+        if (!localStorage.getItem('userName')) {
+            window.location.replace('intro/index.html');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LANGUAGE GROWTH - Học Tiếng Nhật</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/wanakana"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            bg: 'var(--color-bg)',
+                            surface: 'var(--color-surface)',
+                            sidebar: 'var(--color-sidebar)',
+                            border: 'var(--color-border)',
+                            primary: 'var(--color-primary)',
+                            primaryHover: 'var(--color-primaryHover)',
+                            text: 'var(--color-text)',
+                            textMuted: 'var(--color-textMuted)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --color-bg: #ffffff;
+            --color-surface: #ffffff;
+            --color-sidebar: #ffe4e6;
+            --color-border: #f1f5f9;
+            --color-primary: #fb7185;
+            --color-primaryHover: #f43f5e;
+            --color-text: #0f172a;
+            --color-textMuted: #64748b;
+        }
+
+        .dark {
+            --color-bg: #0f172a;
+            --color-surface: #1e293b;
+            --color-sidebar: #111827;
+            --color-border: #334155;
+            --color-primary: #f43f5e;
+            --color-primaryHover: #fb7185;
+            --color-text: #f8fafc;
+            --color-textMuted: #94a3b8;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Custom scrollbar for dark mode */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #ffffff;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 0;
+                top: -10%;
+                transform: translateX(0) rotate(0deg) scale(0.8);
+            }
+
+            10% {
+                opacity: 0.8;
+            }
+
+            90% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 0;
+                top: 100%;
+                transform: translateX(30px) rotate(360deg) scale(1);
+            }
+        }
+
+        .petal {
+            position: absolute;
+            top: -20%;
+            background: linear-gradient(135deg, #ffcce0 0%, #ff99bb 100%);
+            border-radius: 150% 0 150% 0;
+            animation: fall linear infinite;
+            z-index: 0;
+            pointer-events: none;
+            transition: box-shadow 0.3s ease, filter 0.3s ease;
+        }
+
+        .dark .petal {
+            box-shadow: 0 0 15px #ff99bb, 0 0 30px #ff99bb;
+            filter: brightness(1.2) contrast(1.2);
+        }
+
+        /* Modal background blur */
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+
+        /* Sidebar collapse styles */
+        #sidebar {
+            transition: width 0.3s ease;
+        }
+
+        #sidebar.collapsed {
+            width: 5rem;
+            /* w-20 */
+        }
+
+        #sidebar.collapsed .sidebar-text,
+        #sidebar.collapsed #logo-full {
+            display: none;
+        }
+
+        #sidebar.collapsed #logo-short {
+            display: block !important;
+            text-align: center;
+            width: 100%;
+        }
+
+        #sidebar.collapsed a,
+        #sidebar.collapsed button {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        #sidebar.collapsed h3 {
+            display: none;
+        }
+
+        /* 3D Flip Styles */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        .dark .decorative-flower {
+            filter: drop-shadow(0 0 15px #ff99bb) drop-shadow(0 0 30px #ff99bb) brightness(1.2) contrast(1.2);
+        }
+
+        @keyframes fadeInPage {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+
+<body class="h-screen w-full flex flex-col overflow-hidden text-dark-text opacity-0 animate-[fadeInPage_0.8s_ease-out_forwards]">
+
+    <!-- Main App Container -->
+    <div class="flex flex-1 overflow-hidden">
+
+        <!-- Sidebar -->
+        <div id="sidebar"
+            class="w-64 flex flex-col bg-dark-sidebar border-r border-dark-border p-4 flex-shrink-0 relative z-20 overflow-hidden">
+            <div onclick="document.getElementById('sidebar').classList.toggle('collapsed')"
+                class="h-8 flex items-center mb-8 cursor-pointer uppercase select-none text-dark-primary overflow-hidden transition-all duration-300">
+                <span id="logo-full" class="text-lg font-bold tracking-wider whitespace-nowrap">LANGUAGE GROWTH</span>
+                <span id="logo-short" class="text-xl font-bold tracking-wider hidden">LG</span>
+            </div>
+
+            <nav class="flex flex-col gap-1 mb-8">
+                <button id="nav-dashboard" onclick="app.showDashboard()"
+                    class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-dark-primary text-white font-medium transition-colors shadow-md shadow-dark-primary/20"
+                    title="Trang chủ">
+                    <i class="fa-solid fa-house w-5 text-center flex-shrink-0"></i>
+                    <span class="sidebar-text truncate">Trang chủ</span>
+                </button>
+                <button id="nav-library" onclick="app.showLibrary()"
+                    class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-dark-textMuted hover:bg-dark-primary/10 hover:text-dark-primary transition-colors"
+                    title="Thư viện">
+                    <i class="fa-regular fa-folder w-5 text-center flex-shrink-0"></i>
+                    <span class="sidebar-text truncate">Thư viện</span>
+                </button>
+                <a href="#" id="nav-notification"
+                    class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-dark-textMuted hover:bg-dark-primary/10 hover:text-dark-primary transition-colors"
+                    title="Thông báo">
+                    <i class="fa-regular fa-bell w-5 text-center flex-shrink-0"></i>
+                    <span class="sidebar-text truncate">Thông báo</span>
+                </a>
+            </nav>
+
+            <div class="mb-4">
+                <h3 class="sidebar-text text-xs font-semibold text-dark-textMuted uppercase tracking-wider mb-3 px-3">
+                    THƯ MỤC CỦA BẠN</h3>
+
+                <button onclick="app.openModal('create-folder-modal')"
+                    class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-dark-primary hover:bg-white/5 transition-colors group mb-2"
+                    title="Thêm thư mục">
+                    <i class="fa-solid fa-plus w-5 text-center flex-shrink-0"></i>
+                    <span class="sidebar-text truncate font-medium">Thư mục của bạn</span>
+                </button>
+
+                <div id="folder-list" class="flex flex-col gap-1 relative z-10">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Decorative Sakura Flower at bottom right -->
+            <div class="mt-auto absolute -bottom-12 -right-12 pointer-events-none opacity-20 dark:opacity-30 transition-all duration-300 z-0 decorative-flower">
+                <svg class="w-64 h-64 text-pink-400" viewBox="0 0 100 100" fill="currentColor">
+                    <g transform="translate(50,50) scale(0.9)">
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(0)" />
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(72)" />
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(144)" />
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(216)" />
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(288)" />
+                        <circle cx="0" cy="0" r="4" fill="#fff" opacity="0.6"/>
+                    </g>
+                    <!-- Floating small petals -->
+                    <g transform="translate(15,25) rotate(45) scale(0.3)">
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" fill="currentColor" opacity="0.8"/>
+                    </g>
+                    <g transform="translate(5,55) rotate(-30) scale(0.2)">
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" fill="currentColor" opacity="0.6"/>
+                    </g>
+                    <g transform="translate(85,15) rotate(110) scale(0.25)">
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" fill="currentColor" opacity="0.7"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full bg-dark-bg relative overflow-y-auto">
+            <div id="petals-container" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+            <!-- Top Bar -->
+            <div
+                class="sticky top-0 z-50 flex items-center justify-between p-6 bg-dark-bg/95 backdrop-blur-sm border-b border-dark-border relative">
+                <div class="flex-1 max-w-2xl relative">
+                    <i
+                        class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-dark-textMuted"></i>
+                    <input type="text" id="search-input"
+                        placeholder="Tìm kiếm nội dung học tiếng Nhật (e.g., &quot;Kanji N4&quot;, &quot;watashi&quot;)"
+                        class="w-full bg-dark-surface border border-dark-border rounded-full py-2.5 pl-11 pr-4 text-sm text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all shadow-sm">
+
+                    <!-- Search Results Dropdown -->
+                    <div id="search-results"
+                        class="absolute top-full left-0 right-0 mt-2 bg-dark-surface border border-dark-border rounded-xl shadow-2xl hidden max-h-[70vh] overflow-y-auto z-[100] divide-y divide-dark-border">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 ml-6">
+                    <!-- Light/Dark Mode Toggle -->
+                    <button id="theme-toggle" onclick="app.toggleTheme()"
+                        class="w-10 h-10 rounded-full bg-dark-surface hover:bg-dark-sidebar/50 text-dark-text flex items-center justify-center transition-colors">
+                        <i id="theme-icon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <!-- User Profile -->
+                    <div class="relative">
+                        <div id="user-profile-btn" title="Hồ sơ người dùng" class="flex items-center gap-2.5 bg-dark-surface rounded-full pl-3 pr-1 py-1 cursor-pointer hover:bg-dark-sidebar/50 transition-colors border border-dark-border" onclick="document.getElementById('user-dropdown').classList.toggle('hidden')">
+                            <span id="user-display-name" class="text-sm font-medium text-dark-text max-w-[100px] truncate hidden sm:block">Guest</span>
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 p-[2px]">
+                                <div class="w-full h-full bg-dark-surface rounded-full flex items-center justify-center overflow-hidden">
+                                    <span id="user-avatar-content" class="text-xs font-bold text-dark-textMuted"><i class="fa-solid fa-user"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Dropdown Menu -->
+                        <div id="user-dropdown" class="absolute top-full right-0 mt-2 w-64 bg-dark-surface border border-dark-border rounded-2xl shadow-2xl hidden z-[100] p-5">
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 p-[3px] mb-3 shadow-lg">
+                                    <div class="w-full h-full bg-dark-surface rounded-full flex items-center justify-center overflow-hidden">
+                                        <span id="dropdown-avatar-content" class="text-2xl font-bold text-dark-textMuted"><i class="fa-solid fa-user"></i></span>
+                                    </div>
+                                </div>
+                                <h3 id="dropdown-display-name" class="text-lg font-bold text-dark-text mb-4">Guest</h3>
+                                
+                                <div class="w-full space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-dark-textMuted mb-1">Đổi tên người dùng</label>
+                                        <input type="text" id="dropdown-name-input" placeholder="Nhập tên mới..." class="w-full bg-dark-bg border border-dark-border rounded-lg py-2 px-3 text-sm text-dark-text focus:outline-none focus:border-dark-primary transition-colors" onkeypress="if(event.key === 'Enter') updateUserName()">
+                                    </div>
+                                    <button onclick="updateUserName()" class="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white font-medium py-2 rounded-lg transition-all shadow-md text-sm">
+                                        Cập nhật tên
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrollable Content Area -->
+            <div class="p-8 max-w-6xl mx-auto w-full relative z-10">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <div id="dashboard-view">
+                    <h1 class="text-3xl font-bold mb-10 text-dark-text relative z-10">Lập Kế Hoạch Học Tiếng Nhật Của
+                        Bạn</h1>
+
+                    <!-- Featured Card from Text Prompt -->
+                    <div
+                        class="bg-dark-sidebar rounded-2xl p-6 mb-12 flex items-center justify-between relative z-10 border border-dark-border shadow-sm">
+                        <div class="flex items-center gap-6">
+                            <div
+                                class="w-16 h-16 rounded-2xl bg-pink-100 flex items-center justify-center text-pink-500 text-3xl">
+                                <i class="fa-solid fa-q"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-dark-text mb-2">Tìm nội dung mới nhất dựa trên bài thi
+                                    của bạn</h2>
+                                <p class="text-dark-textMuted text-sm">Cá nhân hóa nội dung của bạn để đạt điểm cao
+                                    trong kỳ thi JLPT.</p>
+                            </div>
+                        </div>
+                        <button
+                            class="px-6 py-2.5 rounded-xl bg-dark-primary hover:bg-dark-primaryHover text-white font-medium transition-colors whitespace-nowrap">
+                            Cập nhật bài thi chuẩn hóa
+                        </button>
+                    </div>
+
+                    <!-- Study Next Section -->
+                    <div class="mb-10">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-lg font-bold text-dark-text uppercase tracking-wide relative z-10">Nội dung
+                                các bài học</h2>
+                            <i
+                                class="fa-solid fa-ellipsis-vertical text-dark-textMuted hover:text-dark-text cursor-pointer px-2"></i>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="lesson-cards-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. FOLDER VIEW -->
+                <div id="folder-view" class="hidden">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <button onclick="history.back()"
+                                class="text-sm text-dark-primary hover:underline mb-2 block"><i
+                                    class="fa-solid fa-arrow-left mr-1"></i> Quay lại</button>
+                            <h1 id="folder-title" class="text-3xl font-bold text-dark-text">Tên Thư Mục</h1>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="app.openModal('add-vocab-modal')"
+                                class="px-5 py-2.5 rounded-xl border border-dark-primary text-dark-primary hover:bg-dark-primary hover:text-white font-medium transition-colors">
+                                <i class="fa-solid fa-plus mr-2"></i>Thêm từ vựng mới
+                            </button>
+                            <button onclick="app.startFlashcard()"
+                                class="px-5 py-2.5 rounded-xl bg-dark-primary hover:bg-dark-primaryHover text-white font-medium transition-colors shadow-lg shadow-dark-primary/20">
+                                <i class="fa-solid fa-play mr-2"></i>Bắt đầu học
+                            </button>
+                            <button onclick="app.startQuiz()"
+                                class="px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-medium transition-colors shadow-lg shadow-blue-500/20">
+                                <i class="fa-solid fa-gamepad mr-2"></i>Quiz
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-dark-surface border border-dark-border rounded-2xl overflow-hidden shadow-sm">
+                        <table class="w-full text-left">
+                            <thead class="bg-dark-sidebar/50 text-dark-textMuted text-sm uppercase tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4 font-medium">Kanji</th>
+                                    <th class="px-6 py-4 font-medium">Hiragana / Romaji</th>
+                                    <th class="px-6 py-4 font-medium">Nghĩa</th>
+                                    <th class="px-6 py-4 font-medium">Ví dụ</th>
+                                    <th class="px-6 py-4 font-medium">Cần ôn</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vocab-list" class="divide-y divide-dark-border">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                        <div id="vocab-empty" class="hidden p-8 text-center text-dark-textMuted">
+                            Chưa có từ vựng nào trong thư mục này. Hãy thêm từ mới nhé!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. FLASHCARD VIEW -->
+                <div id="flashcard-view"
+                    class="hidden max-w-3xl mx-auto flex flex-col items-center justify-center py-10">
+                    <div class="w-full flex justify-between items-center mb-6">
+                        <button onclick="history.back()" class="text-sm text-dark-textMuted hover:text-dark-text"><i
+                                class="fa-solid fa-xmark text-xl"></i> Thoát học</button>
+                        <div class="text-dark-textMuted font-medium"><span id="flashcard-progress">1/10</span></div>
+                    </div>
+
+                    <!-- The Card -->
+                    <div class="perspective-1000 w-full h-96 cursor-pointer" onclick="app.flipCard()">
+                        <div id="flashcard-inner" class="w-full h-full relative transform-style-3d">
+                            <!-- Front -->
+                            <div
+                                class="absolute inset-0 backface-hidden bg-dark-surface border border-dark-border rounded-3xl shadow-lg flex flex-col items-center justify-center p-8">
+                                <h2 id="fc-kanji" class="text-6xl font-bold text-dark-text mb-4">食べる</h2>
+                                <p class="text-dark-textMuted text-sm mt-auto absolute bottom-6"><i
+                                        class="fa-solid fa-hand-pointer mr-2"></i>Nhấp để lật thẻ</p>
+                            </div>
+                            <!-- Back -->
+                            <div
+                                class="absolute inset-0 backface-hidden bg-dark-sidebar border border-dark-border rounded-3xl shadow-lg flex flex-col items-center justify-center p-8 rotate-y-180">
+                                <h3 id="fc-hiragana" class="text-3xl font-medium text-dark-primary mb-2">たべる (taberu)
+                                </h3>
+                                <p id="fc-meaning" class="text-2xl font-bold text-dark-text mb-6">Ăn</p>
+                                <div class="w-full p-4 bg-dark-surface rounded-xl border border-dark-border text-center">
+                                    <p class="text-sm text-dark-textMuted font-semibold mb-1 uppercase">Ví dụ</p>
+                                    <p id="fc-example" class="text-dark-text italic">私はりんごを食べる。(Tôi ăn táo)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SRS Buttons (Hidden until flipped) -->
+                    <div id="srs-buttons"
+                        class="mt-8 flex gap-4 hidden w-full justify-center opacity-0 transition-opacity duration-300">
+                        <button onclick="app.processSRS(0)"
+                            class="flex-1 max-w-[150px] py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-medium transition-colors flex flex-col items-center">
+                            <span>Khó</span>
+                            <span class="text-xs opacity-70 mt-1">Học lại ngay</span>
+                        </button>
+                        <button onclick="app.processSRS(1)"
+                            class="flex-1 max-w-[150px] py-3 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 font-medium transition-colors flex flex-col items-center">
+                            <span>Bình thường</span>
+                            <span class="text-xs opacity-70 mt-1">1 ngày</span>
+                        </button>
+                        <button onclick="app.processSRS(3)"
+                            class="flex-1 max-w-[150px] py-3 rounded-xl bg-green-500/10 hover:bg-green-500/20 text-green-600 dark:text-green-400 font-medium transition-colors flex flex-col items-center">
+                            <span>Dễ</span>
+                            <span class="text-xs opacity-70 mt-1">3-4 ngày</span>
+                        </button>
+                    </div>
+
+                    <div id="flashcard-done" class="hidden w-full text-center py-20">
+                        <div
+                            class="w-24 h-24 bg-green-500/10 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-dark-text mb-2">Bạn đã hoàn thành phiên học!</h2>
+                        <p class="text-dark-textMuted mb-8">Tất cả các từ vựng cần ôn tập đã được hoàn tất.</p>
+                        <button onclick="history.back()"
+                            class="px-8 py-3 rounded-xl bg-dark-primary hover:bg-dark-primaryHover text-white font-medium transition-colors">Trở
+                            về Thư mục</button>
+                    </div>
+                </div>
+
+                <!-- 4. QUIZ VIEW -->
+                <div id="quiz-view" class="hidden max-w-2xl mx-auto py-10">
+                    <div class="flex justify-between items-center mb-8">
+                        <button onclick="history.back()" class="text-sm text-dark-textMuted hover:text-dark-text"><i
+                                class="fa-solid fa-arrow-left mr-1"></i> Trở về</button>
+                        <div class="text-dark-textMuted font-medium">Câu hỏi <span id="quiz-progress">1/10</span></div>
+                    </div>
+
+                    <div id="quiz-container"
+                        class="bg-dark-surface border border-dark-border rounded-3xl shadow-sm p-8 text-center">
+                        <p class="text-sm text-dark-textMuted uppercase tracking-wider mb-2">Chọn nghĩa đúng cho từ này
+                        </p>
+                        <h2 id="quiz-question" class="text-5xl font-bold text-dark-text mb-8">食べる</h2>
+
+                        <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div id="quiz-done" class="hidden w-full text-center py-10">
+                        <div
+                            class="w-24 h-24 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-dark-text mb-2">Kết quả Quiz</h2>
+                        <p class="text-dark-textMuted mb-8 text-lg">Bạn trả lời đúng <span id="quiz-score"
+                                class="font-bold text-dark-primary">0</span> câu.</p>
+                        <button onclick="history.back()"
+                            class="px-8 py-3 rounded-xl bg-dark-primary hover:bg-dark-primaryHover text-white font-medium transition-colors">Kết
+                            thúc</button>
+                    </div>
+                </div>
+
+                <!-- 5. LIBRARY VIEW -->
+                <div id="library-view" class="hidden">
+                    <h1 class="text-3xl font-bold mb-10 text-dark-text relative z-10">Thư Viện Của Bạn</h1>
+
+                    <div class="mb-10">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-lg font-bold text-dark-text uppercase tracking-wide relative z-10">Thư mục
+                                tự tạo</h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="library-cards-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Create Folder Modal -->
+    <div id="create-folder-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+        <div class="absolute inset-0 bg-black/60 modal-backdrop" onclick="app.closeModal('create-folder-modal')"></div>
+        <div
+            class="bg-dark-surface border border-dark-border rounded-2xl w-full max-w-md p-6 relative z-10 shadow-2xl transform transition-all scale-95 opacity-0">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-dark-text">Thêm Thư Mục Mới</h2>
+                <button onclick="app.closeModal('create-folder-modal')"
+                    class="text-dark-textMuted hover:text-dark-text transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Tên thư
+                        mục</label>
+                    <input type="text" id="new-folder-name" placeholder="Ví dụ: Minna no Nihongo Bài 1..."
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end gap-3">
+                <button onclick="app.closeModal('create-folder-modal')"
+                    class="px-5 py-2.5 rounded-xl font-medium text-dark-textMuted hover:bg-dark-sidebar transition-colors">Hủy</button>
+                <button onclick="app.createFolder()"
+                    class="px-6 py-2.5 bg-dark-primary hover:bg-dark-primaryHover text-white rounded-xl font-medium transition-colors shadow-lg shadow-dark-primary/20">Tạo
+                    mới</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Vocab Modal -->
+    <div id="add-vocab-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+        <div class="absolute inset-0 bg-black/60 modal-backdrop" onclick="app.closeModal('add-vocab-modal')"></div>
+        <div
+            class="bg-dark-surface border border-dark-border rounded-2xl w-full max-w-md p-6 relative z-10 shadow-2xl transform transition-all scale-95 opacity-0">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-dark-text">Thêm Từ Vựng Mới</h2>
+                <button onclick="app.closeModal('add-vocab-modal')"
+                    class="text-dark-textMuted hover:text-dark-text transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 max-h-[60vh] overflow-y-auto p-1">
+                <div>
+                    <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Kanji /
+                        Từ vựng</label>
+                    <input type="text" id="vocab-kanji" placeholder="Nhập chữ Kanji..."
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Hiragana
+                        / Romaji</label>
+                    <input type="text" id="vocab-hiragana" placeholder="Cách đọc..."
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Nghĩa
+                        tiếng Việt</label>
+                    <input type="text" id="vocab-meaning" placeholder="Nghĩa của từ..."
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Câu ví
+                        dụ (Tùy chọn)</label>
+                    <textarea id="vocab-example" placeholder="Ví dụ áp dụng..."
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all resize-none h-24"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end gap-3">
+                <button onclick="app.closeModal('add-vocab-modal')"
+                    class="px-5 py-2.5 rounded-xl font-medium text-dark-textMuted hover:bg-dark-sidebar transition-colors">Hủy</button>
+                <button onclick="app.addVocabulary()"
+                    class="px-6 py-2.5 bg-dark-primary hover:bg-dark-primaryHover text-white rounded-xl font-medium transition-colors shadow-lg shadow-dark-primary/20">Lưu
+                    từ vựng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 -translate-y-20 opacity-0 bg-dark-surface border shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-dark-primary text-xl"></i>
+        <p id="toast-message" class="text-dark-text font-medium text-base"></p>
+    </div>
+
+    <!-- Load static kotoba data -->
+    <script src="kotoba_data.js?v=3"></script>
+
+    <script>
+        // Core Logic and State Management for Language Growth App
+        const app = {
+            toggleTheme() {
+                const html = document.documentElement;
+                const isDark = html.classList.toggle('dark');
+                const icon = document.getElementById('theme-icon');
+                if (isDark) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                    localStorage.setItem('theme', 'light');
+                }
+            },
+            toastTimeout: null,
+            showToast(message, type = 'info') {
+                const toast = document.getElementById('toast');
+                const msgEl = document.getElementById('toast-message');
+                const iconEl = document.getElementById('toast-icon');
+
+                msgEl.textContent = message;
+
+                if (type === 'error') {
+                    iconEl.className = 'fa-solid fa-circle-exclamation text-red-500 text-xl';
+                    toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-0 opacity-100 bg-dark-surface border border-red-200 shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]';
+                } else if (type === 'success') {
+                    iconEl.className = 'fa-solid fa-circle-check text-green-500 text-xl';
+                    toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-0 opacity-100 bg-dark-surface border border-green-200 shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]';
+                } else {
+                    iconEl.className = 'fa-solid fa-circle-info text-dark-primary text-xl';
+                    toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-0 opacity-100 bg-dark-surface border border-dark-primary/20 shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]';
+                }
+
+                if (this.toastTimeout) clearTimeout(this.toastTimeout);
+                this.toastTimeout = setTimeout(() => {
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                    toast.classList.add('-translate-y-20', 'opacity-0');
+                }, 3000);
+            },
+            data: {
+                folders: [],
+                vocabularies: []
+            },
+            currentFolderId: null,
+            currentView: 'dashboard',
+            flashcardState: {
+                queue: [],
+                currentIndex: 0,
+                isFlipped: false
+            },
+            quizState: {
+                questions: [],
+                currentIndex: 0,
+                score: 0
+            },
+
+            // ================== INITIALIZATION ==================
+            init() {
+                if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                    const icon = document.getElementById('theme-icon');
+                    if(icon) {
+                        icon.classList.remove('fa-moon');
+                        icon.classList.add('fa-sun');
+                    }
+                }
+
+                this.loadData();
+                this.setupSearch();
+
+                // Merge static kotobaData with local data if available
+                if (typeof kotobaData !== 'undefined') {
+                    let hasNewData = false;
+                    kotobaData.folders.forEach(kf => {
+                        const existing = this.data.folders.find(f => f.id === kf.id);
+                        if (!existing) {
+                            this.data.folders.push(kf);
+                            hasNewData = true;
+                        } else if (existing.name !== kf.name) {
+                            existing.name = kf.name; // Auto-update name if it changed (fixes encoding issues)
+                            hasNewData = true;
+                        }
+                    });
+                    kotobaData.vocabularies.forEach(kv => {
+                        if (!this.data.vocabularies.find(v => v.id === kv.id)) {
+                            this.data.vocabularies.push(kv);
+                            hasNewData = true;
+                        }
+                    });
+
+                    if (hasNewData) {
+                        // Sort folders by order if it exists
+                        this.data.folders.sort((a, b) => (a.order || 0) - (b.order || 0));
+                        this.saveData();
+                    }
+                }
+
+                if (this.data.folders.length === 0) {
+                    // Seed initial data if empty
+                    this.seedData();
+                }
+                this.renderSidebarFolders();
+                this.renderDashboardLessons();
+                this.renderLibraryFolders();
+
+                // History API Support
+                window.addEventListener('popstate', (e) => {
+                    if (e.state) {
+                        const { view, folderId } = e.state;
+                        if (view === 'dashboard') this.showDashboard(false);
+                        else if (view === 'library') this.showLibrary(false);
+                        else if (view === 'folder') this.showFolder(folderId, false);
+                        else if (view === 'flashcard') this.startFlashcard(false);
+                        else if (view === 'quiz') this.startQuiz(false);
+                    } else {
+                        this.showDashboard(false);
+                    }
+                });
+
+                // Set initial state without pushing a new history entry
+                history.replaceState({ view: 'dashboard' }, '', '');
+                this.showDashboard(false);
+            },
+
+            loadData() {
+                const stored = localStorage.getItem('language_growth_data_v2');
+                if (stored) {
+                    this.data = JSON.parse(stored);
+                }
+            },
+
+            saveData() {
+                localStorage.setItem('language_growth_data_v2', JSON.stringify(this.data));
+            },
+
+            setupSearch() {
+                const searchInput = document.getElementById('search-input');
+                const resultsContainer = document.getElementById('search-results');
+
+                if (!searchInput || !resultsContainer) return;
+
+                searchInput.addEventListener('input', (e) => {
+                    const query = e.target.value.trim().toLowerCase();
+                    if (!query) {
+                        resultsContainer.classList.add('hidden');
+                        return;
+                    }
+
+                    const queryHiragana = typeof wanakana !== 'undefined' ? wanakana.toHiragana(query) : query;
+                    const queryKatakana = typeof wanakana !== 'undefined' ? wanakana.toKatakana(query) : query;
+
+                    const results = this.data.vocabularies.filter(v => {
+                        const k = (v.kanji || '').toLowerCase();
+                        const h = (v.hiragana || '').toLowerCase();
+                        const m = (v.meaning || '').toLowerCase();
+
+                        return k.includes(query) ||
+                            h.includes(query) ||
+                            m.includes(query) ||
+                            k.includes(queryHiragana) ||
+                            h.includes(queryHiragana) ||
+                            h.includes(queryKatakana);
+                    }).slice(0, 50); // Limit to 50 results
+
+                    if (results.length > 0) {
+                        resultsContainer.innerHTML = results.map(v => `
+                            <div class="p-5 hover:bg-dark-sidebar/20 transition-colors">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="text-2xl font-bold text-dark-text">${v.kanji || v.hiragana}</div>
+                                    <div class="text-xs font-medium text-dark-primary bg-dark-primary/10 px-3 py-1.5 rounded-full cursor-pointer hover:bg-dark-primary hover:text-white transition-colors flex items-center shadow-sm" onclick="app.showFolder('${v.folderId}'); document.getElementById('search-results').classList.add('hidden'); searchInput.value = '';">
+                                        <i class="fa-regular fa-folder mr-1.5"></i>${this.data.folders.find(f => f.id === v.folderId)?.name || 'Từ vựng'}
+                                    </div>
+                                </div>
+                                ${v.kanji ? `<div class="text-sm text-dark-primary font-medium mb-3">${v.hiragana}</div>` : ''}
+                                <div class="text-base text-dark-text font-medium">${v.meaning}</div>
+                                ${v.example ? `<div class="text-sm text-dark-textMuted italic border-l-2 border-dark-primary/30 pl-3 mt-3 py-1 bg-dark-sidebar/10 rounded-r-lg">${v.example}</div>` : ''}
+                            </div>
+                        `).join('');
+                        resultsContainer.classList.remove('hidden');
+                    } else {
+                        resultsContainer.innerHTML = `
+                            <div class="p-8 text-center flex flex-col items-center justify-center">
+                                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 text-2xl mb-4">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </div>
+                                <div class="text-dark-text font-medium mb-1">Không tìm thấy kết quả nào</div>
+                                <div class="text-sm text-dark-textMuted">Thử tìm kiếm bằng từ khóa khác hoặc Romaji (ví dụ: "watashi")</div>
+                            </div>
+                        `;
+                        resultsContainer.classList.remove('hidden');
+                    }
+                });
+
+                // Hide search results when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!searchInput.contains(e.target) && !resultsContainer.contains(e.target)) {
+                        resultsContainer.classList.add('hidden');
+                    }
+                });
+
+                // Show again when focusing
+                searchInput.addEventListener('focus', () => {
+                    if (searchInput.value.trim()) {
+                        resultsContainer.classList.remove('hidden');
+                    }
+                });
+            },
+
+            seedData() {
+                let folderId = '';
+                this.saveData();
+            },
+
+            // ================== VIEWS ROUTING ==================
+            updateActiveNav(activeId) {
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.remove('bg-dark-primary', 'text-white', 'font-medium', 'shadow-md', 'shadow-dark-primary/20');
+                    el.classList.add('text-dark-textMuted', 'hover:bg-dark-primary/10', 'hover:text-dark-primary');
+                });
+
+                const activeEl = document.getElementById(activeId);
+                if (activeEl) {
+                    activeEl.classList.remove('text-dark-textMuted', 'hover:bg-dark-primary/10', 'hover:text-dark-primary');
+                    activeEl.classList.add('bg-dark-primary', 'text-white', 'font-medium', 'shadow-md', 'shadow-dark-primary/20');
+                }
+            },
+
+            hideAllViews() {
+                document.getElementById('dashboard-view').classList.add('hidden');
+                document.getElementById('folder-view').classList.add('hidden');
+                document.getElementById('flashcard-view').classList.add('hidden');
+                document.getElementById('quiz-view').classList.add('hidden');
+                document.getElementById('library-view').classList.add('hidden');
+            },
+
+            showDashboard(pushHistory = true) {
+                if (pushHistory) history.pushState({ view: 'dashboard' }, '', '');
+                this.currentView = 'dashboard';
+                this.hideAllViews();
+                document.getElementById('dashboard-view').classList.remove('hidden');
+                this.renderDashboardLessons();
+                this.updateActiveNav('nav-dashboard');
+            },
+
+            showLibrary(pushHistory = true) {
+                if (pushHistory) history.pushState({ view: 'library' }, '', '');
+                this.currentView = 'library';
+                this.hideAllViews();
+                document.getElementById('library-view').classList.remove('hidden');
+                this.renderLibraryFolders();
+                this.updateActiveNav('nav-library');
+            },
+
+            showFolder(folderId, pushHistory = true) {
+                if (pushHistory) history.pushState({ view: 'folder', folderId }, '', '');
+                this.currentView = 'folder';
+                this.currentFolderId = folderId;
+                this.hideAllViews();
+
+                const folder = this.data.folders.find(f => f.id === folderId);
+                if (folder) {
+                    document.getElementById('folder-title').textContent = folder.name;
+                }
+
+                this.renderVocabList(folderId);
+                document.getElementById('folder-view').classList.remove('hidden');
+                this.updateActiveNav('nav-' + folderId);
+            },
+
+            // ================== RENDER FUNCTIONS ==================
+            renderSidebarFolders() {
+                const container = document.getElementById('folder-list');
+                const userFolders = this.data.folders.filter(f => !f.id.startsWith('f_lesson_'));
+                container.innerHTML = userFolders.map(folder => `
+                    <button id="nav-${folder.id}" onclick="app.showFolder('${folder.id}')" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-dark-textMuted hover:bg-dark-primary/10 hover:text-dark-primary transition-colors group" title="${folder.name}">
+                        <i class="fa-solid ${folder.icon} w-5 text-center group-hover:text-dark-primary transition-colors flex-shrink-0"></i>
+                        <span class="sidebar-text truncate">${folder.name}</span>
+                    </button>
+                `).join('');
+
+                if (this.currentView === 'folder' && this.currentFolderId) {
+                    this.updateActiveNav('nav-' + this.currentFolderId);
+                } else if (this.currentView === 'library') {
+                    this.updateActiveNav('nav-library');
+                } else {
+                    this.updateActiveNav('nav-dashboard');
+                }
+            },
+
+            renderDashboardLessons() {
+                const container = document.getElementById('lesson-cards-container');
+                const lessonFolders = this.data.folders.filter(f => f.id.startsWith('f_lesson_'));
+                container.innerHTML = lessonFolders.map(folder => {
+                    const vocabs = this.data.vocabularies.filter(v => v.folderId === folder.id);
+                    const dueCount = vocabs.filter(v => v.srs.nextReviewDate <= Date.now()).length;
+
+                    return `
+                        <div onclick="app.showFolder('${folder.id}')" class="bg-dark-surface border border-dark-border rounded-2xl p-5 hover:border-dark-primary/50 transition-all cursor-pointer group hover:shadow-lg hover:shadow-dark-primary/5 flex flex-col h-full relative z-10 shadow-sm">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-10 h-10 rounded-lg bg-dark-sidebar flex items-center justify-center text-dark-primary transition-colors">
+                                    <i class="fa-solid fa-folder text-lg"></i>
+                                </div>
+                            </div>
+                            <h3 class="font-semibold text-dark-text text-base mb-2 line-clamp-2">${folder.name}</h3>
+                            <div class="mt-auto pt-4 flex items-center justify-between text-xs font-medium">
+                                <span class="text-dark-textMuted bg-dark-border px-2 py-1 rounded-md">${vocabs.length} thẻ</span>
+                                ${dueCount > 0 ? `<span class="text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-1 rounded-md">Cần ôn: ${dueCount}</span>` : '<span class="text-green-600 dark:text-green-400 bg-green-500/10 px-2 py-1 rounded-md">Đã ôn xong</span>'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            renderLibraryFolders() {
+                const container = document.getElementById('library-cards-container');
+                if (!container) return;
+                const userFolders = this.data.folders.filter(f => !f.id.startsWith('f_lesson_'));
+
+                if (userFolders.length === 0) {
+                    container.innerHTML = '<div class="col-span-full text-center py-10 text-dark-textMuted bg-dark-surface rounded-2xl border border-dark-border">Chưa có thư mục nào. Hãy tạo thư mục mới để bắt đầu lưu từ vựng!</div>';
+                    return;
+                }
+
+                container.innerHTML = userFolders.map(folder => {
+                    const vocabs = this.data.vocabularies.filter(v => v.folderId === folder.id);
+                    const dueCount = vocabs.filter(v => v.srs.nextReviewDate <= Date.now()).length;
+
+                    return `
+                        <div onclick="app.showFolder('${folder.id}')" class="bg-dark-surface border border-dark-border rounded-2xl p-5 hover:border-dark-primary/50 transition-all cursor-pointer group hover:shadow-lg hover:shadow-dark-primary/5 flex flex-col h-full relative z-10 shadow-sm">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-10 h-10 rounded-lg bg-dark-sidebar flex items-center justify-center text-dark-primary transition-colors">
+                                    <i class="fa-solid fa-folder text-lg"></i>
+                                </div>
+                            </div>
+                            <h3 class="font-semibold text-dark-text text-base mb-2 line-clamp-2">${folder.name}</h3>
+                            <div class="mt-auto pt-4 flex items-center justify-between text-xs font-medium">
+                                <span class="text-dark-textMuted bg-dark-border px-2 py-1 rounded-md">${vocabs.length} thẻ</span>
+                                ${dueCount > 0 ? '<span class="text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-1 rounded-md">Cần ôn: ' + dueCount + '</span>' : '<span class="text-green-600 dark:text-green-400 bg-green-500/10 px-2 py-1 rounded-md">Đã ôn xong</span>'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            renderVocabList(folderId) {
+                const vocabs = this.data.vocabularies.filter(v => v.folderId === folderId);
+                const tbody = document.getElementById('vocab-list');
+                const emptyMsg = document.getElementById('vocab-empty');
+
+                if (vocabs.length === 0) {
+                    tbody.innerHTML = '';
+                    emptyMsg.classList.remove('hidden');
+                } else {
+                    emptyMsg.classList.add('hidden');
+                    const now = Date.now();
+                    tbody.innerHTML = vocabs.map(v => {
+                        const isDue = v.srs.nextReviewDate <= now;
+                        return `
+                            <tr class="hover:bg-dark-sidebar/10 transition-colors">
+                                <td class="px-6 py-4 font-bold text-lg text-dark-text">${v.kanji || '-'}</td>
+                                <td class="px-6 py-4 text-dark-textMuted">${v.hiragana || '-'}</td>
+                                <td class="px-6 py-4 text-dark-text font-medium">${v.meaning}</td>
+                                <td class="px-6 py-4 text-dark-textMuted text-sm italic">${v.example || '-'}</td>
+                                <td class="px-6 py-4">
+                                    ${isDue
+                                ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-600 dark:text-red-400">Cần ôn</span>'
+                                : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-600 dark:text-green-400">Đã nhớ</span>'
+                            }
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            },
+
+            // ================== CRUD OPERATIONS ==================
+            createFolder() {
+                const nameInput = document.getElementById('new-folder-name');
+                if (nameInput.value.trim()) {
+                    this.data.folders.push({
+                        id: 'f_' + Date.now(),
+                        name: nameInput.value.trim(),
+                        icon: 'fa-folder',
+                        createdAt: Date.now()
+                    });
+                    this.saveData();
+                    this.renderSidebarFolders();
+                    this.renderDashboardLessons();
+                    this.renderLibraryFolders();
+                    nameInput.value = '';
+                    this.closeModal('create-folder-modal');
+                }
+            },
+
+            addVocabulary() {
+                const kanji = document.getElementById('vocab-kanji').value.trim();
+                const hiragana = document.getElementById('vocab-hiragana').value.trim();
+                const meaning = document.getElementById('vocab-meaning').value.trim();
+                const example = document.getElementById('vocab-example').value.trim();
+
+                if (hiragana && meaning && this.currentFolderId) {
+                    this.data.vocabularies.push({
+                        id: 'v_' + Date.now(),
+                        folderId: this.currentFolderId,
+                        kanji,
+                        hiragana,
+                        meaning,
+                        example,
+                        srs: {
+                            nextReviewDate: 0,
+                            interval: 0,
+                            repetitions: 0,
+                            easeFactor: 2.5
+                        }
+                    });
+                    this.saveData();
+                    this.renderVocabList(this.currentFolderId);
+                    this.renderDashboardLessons();
+                    this.renderLibraryFolders();
+
+                    // Reset inputs
+                    document.getElementById('vocab-kanji').value = '';
+                    document.getElementById('vocab-hiragana').value = '';
+                    document.getElementById('vocab-meaning').value = '';
+                    document.getElementById('vocab-example').value = '';
+
+                    this.closeModal('add-vocab-modal');
+                } else {
+                    this.showToast('Vui lòng điền ít nhất Hiragana/Romaji và Nghĩa!', 'error');
+                }
+            },
+
+            // ================== MODAL LOGIC ==================
+            openModal(modalId) {
+                const modal = document.getElementById(modalId);
+                const content = modal.children[1];
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    content.classList.remove('scale-95', 'opacity-0');
+                    content.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            },
+
+            closeModal(modalId) {
+                const modal = document.getElementById(modalId);
+                const content = modal.children[1];
+                content.classList.remove('scale-100', 'opacity-100');
+                content.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 200);
+            },
+
+            // ================== FLASHCARD & SRS LOGIC ==================
+            startFlashcard(pushHistory = true) {
+                if (!this.currentFolderId) return;
+
+                const now = Date.now();
+                // Get vocabs that are due for review
+                let queue = this.data.vocabularies.filter(v => v.folderId === this.currentFolderId && v.srs.nextReviewDate <= now);
+
+                if (queue.length === 0) {
+                    this.showToast('Bạn đã ôn hết các từ vựng đến hạn trong thư mục này. Tuyệt vời!', 'success');
+                    return;
+                }
+
+                if (pushHistory) history.pushState({ view: 'flashcard', folderId: this.currentFolderId }, '', '');
+
+                // Shuffle queue
+                queue.sort(() => Math.random() - 0.5);
+
+                this.flashcardState.queue = queue;
+                this.flashcardState.currentIndex = 0;
+
+                this.hideAllViews();
+                document.getElementById('flashcard-view').classList.remove('hidden');
+                document.getElementById('flashcard-done').classList.add('hidden');
+                document.getElementById('flashcard-inner').parentElement.classList.remove('hidden'); // Show card
+
+                this.renderCurrentCard();
+            },
+
+            renderCurrentCard() {
+                const state = this.flashcardState;
+                if (state.currentIndex >= state.queue.length) {
+                    // Session done
+                    document.getElementById('flashcard-inner').parentElement.classList.add('hidden');
+                    document.getElementById('srs-buttons').classList.add('hidden');
+                    document.getElementById('flashcard-done').classList.remove('hidden');
+                    return;
+                }
+
+                state.isFlipped = false;
+                document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+
+                const srsButtons = document.getElementById('srs-buttons');
+                srsButtons.classList.add('hidden', 'opacity-0');
+
+                const vocab = state.queue[state.currentIndex];
+
+                document.getElementById('fc-kanji').textContent = vocab.kanji || vocab.hiragana;
+                document.getElementById('fc-hiragana').textContent = vocab.kanji ? (vocab.hiragana || '') : '';
+                document.getElementById('fc-meaning').textContent = vocab.meaning;
+
+                const exampleEl = document.getElementById('fc-example');
+                if (vocab.example) {
+                    exampleEl.parentElement.classList.remove('hidden');
+                    exampleEl.textContent = vocab.example;
+                } else {
+                    exampleEl.parentElement.classList.add('hidden');
+                }
+
+                document.getElementById('flashcard-progress').textContent = `${state.currentIndex + 1}/${state.queue.length}`;
+            },
+
+            flipCard() {
+                if (this.flashcardState.isFlipped) return; // Prevent multi flip issues
+                this.flashcardState.isFlipped = true;
+
+                document.getElementById('flashcard-inner').classList.add('rotate-y-180');
+
+                const srsButtons = document.getElementById('srs-buttons');
+                srsButtons.classList.remove('hidden');
+                setTimeout(() => srsButtons.classList.remove('opacity-0'), 50);
+            },
+
+            processSRS(quality) {
+                // quality: 0 (Hard), 1 (Normal), 3 (Easy)
+                const state = this.flashcardState;
+                const vocab = state.queue[state.currentIndex];
+                const srs = vocab.srs;
+
+                if (quality === 0) {
+                    srs.repetitions = 0;
+                    srs.interval = 0; // Review again today/soon
+                } else {
+                    if (srs.repetitions === 0) {
+                        srs.interval = 1;
+                    } else if (srs.repetitions === 1) {
+                        srs.interval = 3;
+                    } else {
+                        srs.interval = Math.round(srs.interval * srs.easeFactor);
+                    }
+                    srs.repetitions += 1;
+                }
+
+                if (quality === 3) {
+                    srs.easeFactor = srs.easeFactor + 0.15;
+                    srs.interval += 1; // Extra boost for easy
+                } else if (quality === 0) {
+                    srs.easeFactor = Math.max(1.3, srs.easeFactor - 0.2);
+                }
+
+                // Calculate next review date in ms (interval * 24h)
+                // For 'Hard' (0), set nextReviewDate to 0 so it's always due
+                srs.nextReviewDate = quality === 0 ? 0 : Date.now() + (srs.interval * 24 * 60 * 60 * 1000);
+
+                // Update in main data
+                const mainVocab = this.data.vocabularies.find(v => v.id === vocab.id);
+                if (mainVocab) {
+                    mainVocab.srs = srs;
+                }
+                this.saveData();
+
+                // Next card
+                state.currentIndex++;
+                this.renderCurrentCard();
+            },
+
+            // ================== QUIZ LOGIC ==================
+            startQuiz(pushHistory = true) {
+                if (!this.currentFolderId) return;
+
+                const vocabs = this.data.vocabularies.filter(v => v.folderId === this.currentFolderId);
+
+                if (vocabs.length < 4) {
+                    this.showToast('Thư mục cần ít nhất 4 từ vựng để tạo Quiz trắc nghiệm 4 đáp án!', 'error');
+                    return;
+                }
+
+                if (pushHistory) history.pushState({ view: 'quiz', folderId: this.currentFolderId }, '', '');
+
+                // Randomize for quiz
+                let queue = [...vocabs].sort(() => Math.random() - 0.5);
+                // Limit to max 10 questions
+                queue = queue.slice(0, 10);
+
+                this.quizState.questions = queue;
+                this.quizState.currentIndex = 0;
+                this.quizState.score = 0;
+
+                this.hideAllViews();
+                document.getElementById('quiz-view').classList.remove('hidden');
+                document.getElementById('quiz-container').classList.remove('hidden');
+                document.getElementById('quiz-done').classList.add('hidden');
+
+                this.renderQuizQuestion();
+            },
+
+            renderQuizQuestion() {
+                const state = this.quizState;
+                if (state.currentIndex >= state.questions.length) {
+                    // Quiz done
+                    document.getElementById('quiz-container').classList.add('hidden');
+                    document.getElementById('quiz-done').classList.remove('hidden');
+                    document.getElementById('quiz-score').textContent = `${state.score}/${state.questions.length}`;
+                    return;
+                }
+
+                const currentVocab = state.questions[state.currentIndex];
+                document.getElementById('quiz-question').textContent = currentVocab.kanji || currentVocab.hiragana;
+                document.getElementById('quiz-progress').textContent = `${state.currentIndex + 1}/${state.questions.length}`;
+
+                // Generate 4 options
+                const allOtherVocabs = this.data.vocabularies.filter(v => v.id !== currentVocab.id);
+                const shuffledOthers = allOtherVocabs.sort(() => Math.random() - 0.5).slice(0, 3);
+
+                const options = [currentVocab, ...shuffledOthers].sort(() => Math.random() - 0.5);
+
+                const optionsContainer = document.getElementById('quiz-options');
+                optionsContainer.innerHTML = options.map(opt => `
+                    <button onclick="app.submitQuizAnswer('${opt.id}', '${currentVocab.id}')" class="w-full py-4 px-6 rounded-xl border-2 border-dark-border hover:border-dark-primary bg-dark-surface text-dark-text font-medium text-lg transition-all text-center">
+                        ${opt.meaning}
+                    </button>
+                `).join('');
+            },
+
+            submitQuizAnswer(selectedId, correctId) {
+                if (selectedId === correctId) {
+                    this.quizState.score++;
+                }
+
+                this.quizState.currentIndex++;
+                this.renderQuizQuestion();
+            }
+        };
+
+        // Cherry Blossom Petals Animation
+        function createPetals() {
+            const container = document.getElementById('petals-container');
+            if (!container) return;
+            for (let i = 0; i < 40; i++) {
+                let petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.width = (Math.random() * 8 + 6) + 'px';
+                petal.style.height = (Math.random() * 8 + 6) + 'px';
+                petal.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                petal.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(petal);
+            }
+        }
+
+        // Initialize App on DOM Content Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            createPetals();
+
+            // Lấy tên người dùng và hiển thị
+            updateUIWithUserName();
+
+            app.init();
+        });
+
+        function updateUIWithUserName() {
+            const userName = localStorage.getItem('userName');
+            if (userName) {
+                const nameDisplay = document.getElementById('user-display-name');
+                const avatarContent = document.getElementById('user-avatar-content');
+                const dropdownName = document.getElementById('dropdown-display-name');
+                const dropdownAvatar = document.getElementById('dropdown-avatar-content');
+                const dropdownInput = document.getElementById('dropdown-name-input');
+                
+                if (nameDisplay) nameDisplay.textContent = userName;
+                if (dropdownName) dropdownName.textContent = userName;
+                if (dropdownInput) dropdownInput.value = userName;
+                
+                const words = userName.trim().split(/\s+/);
+                let initials = '';
+                if (words.length > 1) {
+                    initials = (words[0][0] + words[words.length - 1][0]).toUpperCase();
+                } else if (words.length === 1 && words[0].length > 0) {
+                    initials = words[0].substring(0, 1).toUpperCase();
+                }
+                
+                if (initials) {
+                    if (avatarContent) {
+                        avatarContent.textContent = initials;
+                        avatarContent.className = 'text-sm font-bold text-pink-500 dark:text-pink-400';
+                    }
+                    if (dropdownAvatar) {
+                        dropdownAvatar.textContent = initials;
+                        dropdownAvatar.className = 'text-2xl font-bold text-pink-500 dark:text-pink-400';
+                    }
+                }
+            }
+        }
+
+        function updateUserName() {
+            const input = document.getElementById('dropdown-name-input');
+            const newName = input.value.trim();
+            if (newName) {
+                localStorage.setItem('userName', newName);
+                updateUIWithUserName();
+                document.getElementById('user-dropdown').classList.add('hidden');
+                
+                // Show notification
+                const notification = document.createElement('div');
+                notification.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg transform transition-all duration-300 z-[200] translate-y-0 opacity-100';
+                notification.textContent = 'Đã cập nhật tên thành công!';
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => notification.remove(), 300);
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+
+</html>
